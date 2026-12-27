@@ -1,0 +1,30 @@
+name: Build Plugin DLL
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+    - name: Pobranie kodu
+      uses: actions/checkout@v4
+
+    - name: Konfiguracja .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: '8.0.x'
+
+    - name: Kompilacja do DLL
+      env:
+        SL_REFERENCES: ${{ github.workspace }}\References
+      run: dotnet build ScpExpansion.csproj -c Release
+
+    - name: Udostępnienie pliku DLL
+      uses: actions/upload-artifact@v4
+      with:
+        name: ScpExpansion-Plugin
+        path: bin/Release/net48/ScpExpansion.dll
